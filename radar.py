@@ -38,7 +38,8 @@ REPORTER_WILL_FIX = re.compile(
     r"i('ll| will| can) (send|open|submit|make) (a |the )?(pr|pull request)|"
     r"\b(fix|pr)\b.{0,40}\b(is|are) (prepared|ready)|\b(pr|fix) (incoming|coming soon)|"
     r"i(?: have|'ve got|'ve) (a |the )?(\w+ )?(patch|fix|pr|branch)\b.{0,40}\bready|"
-    r"would (a|my) (pr|pull request|patch|fix) be welcome|"
+    r"would (a|my) (pr|pull request|patch|fix) be welcome|would you (accept|welcome|be open to) (a |my )?(pr|pull request|patch|fix)|"
+    r"\bi (plan|intend) to (submit|open|send) (a |the )?(\w+ )?(fix|pr|pull request|patch)|"
     r"i(?: can|'d be happy to|'m happy to| would be happy to) (implement|fix|work on) (it|this|that|the fix)|\bi (?:can|could) work on (?:normaliz|implement|fix|adding|a fix|a pr|the fix)", re.I)
 
 
