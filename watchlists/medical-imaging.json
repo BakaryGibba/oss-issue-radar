@@ -1,0 +1,27 @@
+{
+  "description": "Medical imaging and healthcare AI",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    "Project-MONAI/MONAI",
+    "Project-MONAI/MONAILabel",
+    "SimpleITK/SimpleITK",
+    "MIC-DKFZ/nnUNet",
+    "nipy/nibabel",
+    "TorchIO-project/torchio",
+    {
+      "repo": "Slicer/Slicer",
+      "labels": [
+        "good first issue"
+      ]
+    }
+  ]
+}

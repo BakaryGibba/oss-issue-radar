@@ -1,0 +1,117 @@
+{
+  "description": "LLM serving, evaluation and agent frameworks",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    {
+      "repo": "vllm-project/vllm",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "ggml-org/llama.cpp",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "huggingface/trl",
+      "labels": [
+        "👶 good first issue"
+      ]
+    },
+    {
+      "repo": "huggingface/smolagents",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "huggingface/huggingface_hub",
+      "labels": [
+        "good first issue",
+        "easy"
+      ]
+    },
+    {
+      "repo": "langchain-ai/langchain",
+      "labels": [
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "langchain-ai/langgraph",
+      "labels": [
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "run-llama/llama_index",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "microsoft/autogen",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "crewAIInc/crewAI",
+      "labels": [
+        "good first issue",
+        "difficulty:easy"
+      ]
+    },
+    {
+      "repo": "stanfordnlp/dspy",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "EleutherAI/lm-evaluation-harness",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "pytorch/torchtune",
+      "labels": [
+        "good first issue",
+        "community help wanted"
+      ]
+    },
+    "deepspeedai/DeepSpeed",
+    {
+      "repo": "NVIDIA/NeMo",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    "microsoft/graphrag"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "description": "Python data and scientific computing",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    "pandas-dev/pandas",
+    {
+      "repo": "numpy/numpy",
+      "labels": [
+        "sprintable"
+      ]
+    },
+    {
+      "repo": "scipy/scipy",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "matplotlib/matplotlib",
+      "labels": [
+        "🌱 Good first issue",
+        "Difficulty: Easy"
+      ]
+    },
+    {
+      "repo": "pola-rs/polars",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    "narwhals-dev/narwhals",
+    {
+      "repo": "apache/arrow",
+      "labels": [
+        "good-first-issue"
+      ]
+    },
+    {
+      "repo": "pydata/xarray",
+      "labels": [
+        "contrib-good-first-issue",
+        "contrib-help-wanted"
+      ]
+    },
+    {
+      "repo": "dask/dask",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "statsmodels/statsmodels",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "scikit-image/scikit-image",
+      "labels": [
+        ":beginner: Good first issue",
+        ":runner: Sprint"
+      ]
+    },
+    {
+      "repo": "networkx/networkx",
+      "labels": [
+        "Sprint"
+      ]
+    },
+    {
+      "repo": "pymc-devs/pymc",
+      "labels": [
+        "beginner friendly"
+      ]
+    },
+    {
+      "repo": "numba/numba",
+      "labels": [
+        "good first issue",
+        "easy"
+      ]
+    },
+    {
+      "repo": "plotly/plotly.py",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "jupyterlab/jupyterlab",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "ipython/ipython",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "pytest-dev/pytest",
+      "labels": [
+        "status: help wanted",
+        "good first issue"
+      ]
+    },
+    "pydantic/pydantic",
+    {
+      "repo": "sktime/sktime",
+      "labels": [
+        "good first issue"
+      ]
+    }
+  ]
+}

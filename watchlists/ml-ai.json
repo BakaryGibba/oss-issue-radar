@@ -1,0 +1,152 @@
+{
+  "description": "Machine learning frameworks and tooling",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    {
+      "repo": "huggingface/transformers",
+      "labels": [
+        "Good First Issue",
+        "Good First Documentation Issue",
+        "Help wanted"
+      ]
+    },
+    {
+      "repo": "huggingface/diffusers",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "huggingface/peft",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "huggingface/accelerate",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    "huggingface/datasets",
+    "huggingface/tokenizers",
+    "huggingface/evaluate",
+    {
+      "repo": "pytorch/pytorch",
+      "labels": [
+        "good first issue",
+        "easy",
+        "newcomer"
+      ]
+    },
+    {
+      "repo": "pytorch/vision",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "pytorch/ao",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "Lightning-AI/pytorch-lightning",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "scikit-learn/scikit-learn",
+      "labels": [
+        "good first issue",
+        "Easy",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "jax-ml/jax",
+      "labels": [
+        "good first issue",
+        "help wanted",
+        "contributions welcome"
+      ]
+    },
+    "google/flax",
+    {
+      "repo": "google-deepmind/optax",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "keras-team/keras",
+      "labels": [
+        "Good first issue",
+        "stat:contributions welcome"
+      ]
+    },
+    "ml-explore/mlx",
+    {
+      "repo": "onnx/onnx",
+      "labels": [
+        "good first issue",
+        "contributions welcome"
+      ]
+    },
+    {
+      "repo": "optuna/optuna",
+      "labels": [
+        "contribution-welcome",
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "dmlc/xgboost",
+      "labels": [
+        "good first issue",
+        "status: help wanted"
+      ]
+    },
+    {
+      "repo": "microsoft/LightGBM",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "pyg-team/pytorch_geometric",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    "shap/shap",
+    "pytorch/captum",
+    "TransformerLensOrg/TransformerLens",
+    {
+      "repo": "mlflow/mlflow",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    }
+  ]
+}

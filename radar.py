@@ -1,9 +1,11 @@
-"""Find new, unclaimed issues in open-source research projects.
+"""Find new, unclaimed issues in open-source projects, with each project's contribution rules.
 
-Reads watchlist.json, queries the GitHub GraphQL API, and filters out issues
-that already have a linked pull request, an assignee, a claim comment, or a
-reporter who said they want to fix it themselves. Issues already reported are
-remembered in seen.json.
+Reads a watchlist (watchlist.json, or the file named by $WATCHLIST), queries the
+GitHub GraphQL API, and filters out issues that already have a linked pull
+request, an assignee, a claim comment, or a reporter who said they want to fix
+it themselves. For each project with a candidate it also reads AGENTS.md,
+CONTRIBUTING and the PR template to report how to claim an issue and what the
+project's AI policy is. Issues already reported are remembered in seen.json.
 
 Usage:
     python radar.py              # print candidates (dry run)
@@ -47,6 +49,64 @@ REPORTER_WILL_FIX = re.compile(
 def normalize(text):
     """Map typographic apostrophes to ASCII so "I’d like to take this" matches like "I'd ..."."""
     return (text or '').replace('’', "'").replace('‘', "'")
+
+RULES_QUERY = """
+query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    url
+    agents: object(expression: "HEAD:AGENTS.md") { ... on Blob { text } }
+    c1: object(expression: "HEAD:CONTRIBUTING.md") { ... on Blob { text } }
+    c2: object(expression: "HEAD:.github/CONTRIBUTING.md") { ... on Blob { text } }
+    c3: object(expression: "HEAD:docs/CONTRIBUTING.md") { ... on Blob { text } }
+    c4: object(expression: "HEAD:CONTRIBUTING.rst") { ... on Blob { text } }
+    prt: object(expression: "HEAD:.github/PULL_REQUEST_TEMPLATE.md") { ... on Blob { text } }
+    workflows: object(expression: "HEAD:.github/workflows") {
+      ... on Tree { entries { object { ... on Blob { text } } } }
+    }
+  }
+}
+"""
+AI_WORD = r"(?:\bai\b|\bllms?\b|large language model|chatgpt|copilot|generative|agentic|\bagents?\b)"
+AI_BAN = re.compile(
+    r"(?:do not|don't|will not|won't|cannot|can't|not)\s+(?:be\s+)?(?:accept|allow|welcome|permit)\w*[^.\n]{0,80}" + AI_WORD + r"|"
+    + AI_WORD + r"[- ]?(?:generated|written|authored)[^.\n]{0,80}(?:not (?:be )?accepted|prohibited|banned|forbidden|will be closed|rejected|not allowed)|"
+    r"\bno (?:ai|llm)[- ](?:generated )?(?:contributions|code|prs|pull requests)", re.I)
+AI_DISCLOSE = re.compile(r"disclos\w*[^.\n]{0,120}" + AI_WORD + r"|" + AI_WORD + r"[^.\n]{0,120}disclos", re.I)
+AI_MENTION = re.compile(AI_WORD + r"[^.\n]{0,60}(?:policy|assist|generated|tool|contribution)", re.I)
+
+
+def contribution_rules(token, full):
+    """Return {'claim', 'rules'} describing how to contribute to a repository."""
+    owner, name = full.split('/')
+    try:
+        repo = graphql(token, RULES_QUERY, {'owner': owner, 'name': name})['repository']
+    except Exception as e:  # rules are a bonus; never fail the run over them
+        print(f'warning: rules for {full}: {e}', file=sys.stderr)
+        return {'claim': 'comment first', 'rules': '-'}
+    text = lambda key: ((repo.get(key) or {}).get('text') or '')
+    guide = '\n'.join(text(k) for k in ('agents', 'c1', 'c2', 'c3', 'c4', 'prt'))
+    bots = '\n'.join(((e.get('object') or {}).get('text') or '')
+                     for e in ((repo.get('workflows') or {}).get('entries') or []))
+
+    everything = guide + '\n' + bots
+    if re.search(r"(?:^|[\s`'\"(])/take\b", everything):
+        claim = 'comment `/take`'
+    elif re.search(r"(?:^|[\s`'\"(])/assign\b", everything):
+        claim = 'comment `/assign`'
+    else:
+        claim = 'comment first'
+
+    notes = []
+    if AI_BAN.search(guide):
+        notes.append('**restricts AI-generated work, read first**')
+    elif AI_DISCLOSE.search(guide):
+        notes.append('AI use must be disclosed')
+    elif AI_MENTION.search(guide):
+        notes.append('has AI guidance')
+    if text('agents'):
+        notes.append(f"[AGENTS.md]({repo['url']}/blob/HEAD/AGENTS.md)")
+    return {'claim': claim, 'rules': ', '.join(notes) or '-'}
+
 
 QUERY = """
 query($owner: String!, $name: String!, $since: DateTime!, $labels: [String!]) {
@@ -139,22 +199,42 @@ def find_candidates(token, cfg, seen):
             found.append({'repo': full, **{k: issue[k] for k in ('number', 'title', 'url', 'createdAt')},
                           'comments': issue['comments']['totalCount'],
                           'labels': [l['name'] for l in issue['labels']['nodes']]})
+    rules = {}
+    for c in found:  # one rules lookup per project, only for projects with candidates
+        if c['repo'] not in rules:
+            rules[c['repo']] = contribution_rules(token, c['repo'])
+        c.update(rules[c['repo']])
     return found
 
 
 def notify(token, repo, candidates):
     """Open one issue in the radar repo listing the candidates."""
-    lines = ['New unclaimed issues in watched projects. Comment on the issue before coding.', '',
-             '| Project | Issue | Opened | Comments | Labels |', '| --- | --- | --- | ---: | --- |']
+    lines = ['New unclaimed issues in watched projects.', '',
+             '> Before you start: claim the issue the way the **Claim** column says, read the project\'s '
+             'rules (especially its AI policy), and open your pull request within a day or two of claiming.', '',
+             '| Project | Issue | Opened | Comments | Labels | Claim | Rules |',
+             '| --- | --- | --- | ---: | --- | --- | --- |']
     for c in candidates:
         lines.append(f"| {c['repo']} | [#{c['number']} {c['title'].replace('|', '/')}]({c['url']}) "
-                     f"| {c['createdAt'][:10]} | {c['comments']} | {', '.join(c['labels']) or '-'} |")
+                     f"| {c['createdAt'][:10]} | {c['comments']} | {', '.join(c['labels']) or '-'} "
+                     f"| {c.get('claim', 'comment first')} | {c.get('rules', '-')} |")
     owner, name = repo.split('/')
     repo_id = graphql(token, 'query($o:String!,$n:String!){repository(owner:$o,name:$n){id}}',
                       {'o': owner, 'n': name})['repository']['id']
     title = f"Issue radar: {len(candidates)} new issue{'s' if len(candidates) != 1 else ''} ({datetime.now(timezone.utc):%Y-%m-%d})"
     graphql(token, 'mutation($r:ID!,$t:String!,$b:String!){createIssue(input:{repositoryId:$r,title:$t,body:$b}){issue{url}}}',
             {'r': repo_id, 't': title, 'b': '\n'.join(lines)})
+
+
+def load_seen(path, repo):
+    """Load reported issue URLs. A copy made from the template starts empty, because
+    seen.json records which repository it belongs to."""
+    if not path.exists():
+        return set()
+    data = json.loads(path.read_text())
+    if isinstance(data, list):  # older format without an owner
+        return set(data)
+    return set(data['seen']) if not repo or data.get('repo') == repo else set()
 
 
 def main():
@@ -165,9 +245,9 @@ def main():
     token = os.environ.get('GITHUB_TOKEN')
     if not token:
         sys.exit('GITHUB_TOKEN is not set')
-    cfg = json.loads((HERE / 'watchlist.json').read_text())
+    cfg = json.loads((HERE / os.environ.get('WATCHLIST', 'watchlist.json')).read_text())
     seen_path = HERE / 'seen.json'
-    seen = set(json.loads(seen_path.read_text())) if seen_path.exists() else set()
+    seen = load_seen(seen_path, os.environ.get('GITHUB_REPOSITORY'))
 
     candidates = find_candidates(token, cfg, seen)
     for c in candidates:
@@ -178,7 +258,8 @@ def main():
     if args.notify:
         notify(token, os.environ['GITHUB_REPOSITORY'], candidates)
         seen.update(c['url'] for c in candidates)
-        seen_path.write_text(json.dumps(sorted(seen), indent=1) + '\n')
+        seen_path.write_text(json.dumps({'repo': os.environ['GITHUB_REPOSITORY'], 'seen': sorted(seen)},
+                                        indent=1) + '\n')
 
 
 if __name__ == '__main__':
