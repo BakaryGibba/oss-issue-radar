@@ -4,6 +4,10 @@
 
 Every few hours, a GitHub Action checks your watchlist and opens one issue in your repository, which reaches you as an ordinary GitHub notification:
 
+![A real radar report: a GitHub issue listing two unclaimed llama_index issues with their Claim and Rules columns](docs/report.png)
+
+Projects with stricter rules show them in the same columns:
+
 > | Project | Issue | Opened | Claim | Rules |
 > | --- | --- | --- | --- | --- |
 > | pandas-dev/pandas | #72575 DOC: sum/prod/sem/var/std docstrings still warn that axis=None is deprecated | 2026-12-03 | comment `/take` | AI use must be disclosed, AGENTS.md |
