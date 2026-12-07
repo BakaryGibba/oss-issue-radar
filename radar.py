@@ -37,7 +37,7 @@ REPORTER_WILL_FIX = re.compile(
     r"(happy|willing|glad) to (send|open|submit|make|prepare) (a |the )?(pr|pull request|fix)|(happy|willing|glad) to contribute (a |the )?(pr|fix|implementation|patch)|"
     r"i('ll| will| can) (send|open|submit|make) (a |the )?(pr|pull request)|"
     r"\b(fix|pr)\b.{0,40}\b(is|are) (prepared|ready)|\b(pr|fix) (incoming|coming soon)|"
-    r"i(?: have|'ve got|'ve) (a |the )?(\w+ )?(patch|fix|pr|branch)\b.{0,40}\bready|"
+    r"i(?: have|'ve got|'ve) (a |the )?([\w-]+ ){0,2}(patch|fix|pr|branch|change|changes)\b.{0,40}\bready|"
     r"would (a|my) (pr|pull request|patch|fix) be welcome|would you (accept|welcome|be open to) (a |my )?(pr|pull request|patch|fix)|"
     r"\bi (plan|intend) to (submit|open|send) (a |the )?(\w+ )?(fix|pr|pull request|patch)|"
     r"\bi(?:\'d| would) like to (submit|open|send|contribute) (a |the )?(\w+ )?(fix|pr|pull request|patch)|(i am|i\'m) willing to (implement|fix|work on|contribute)|"
