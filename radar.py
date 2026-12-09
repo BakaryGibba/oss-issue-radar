@@ -131,7 +131,10 @@ query($owner: String!, $name: String!, $since: DateTime!, $labels: [String!]) {
         labels(first: 10) { nodes { name } }
         comments(first: 20) { totalCount nodes { body author { login } } }
         timelineItems(itemTypes: [CROSS_REFERENCED_EVENT, CONNECTED_EVENT], first: 20) {
-          nodes { ... on CrossReferencedEvent { source { __typename } } }
+          nodes { ... on CrossReferencedEvent {
+            source { __typename ... on PullRequest { state } }
+            willCloseTarget
+          } }
         }
       }
     }
@@ -168,8 +171,12 @@ def skip_reason(issue, cfg):
         return 'assigned'
     if issue['comments']['totalCount'] > cfg['max_comments']:
         return 'busy'
-    if any(n.get('source', {}).get('__typename') == 'PullRequest' for n in issue['timelineItems']['nodes']):
-        return 'has PR'
+    for event in issue['timelineItems']['nodes']:
+        source = event.get('source') or {}
+        if (source.get('__typename') == 'PullRequest'
+                and (source.get('state') == 'OPEN'
+                     or event.get('willCloseTarget') is True)):
+            return 'has PR'
     if REPORTER_WILL_FIX.search(normalize(issue['body'])):
         return 'reporter will fix'
     if TRACKER.match(issue['title']):

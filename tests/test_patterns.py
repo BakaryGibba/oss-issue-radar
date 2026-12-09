@@ -5,7 +5,7 @@ Run from the repository root with: python -m unittest
 
 import unittest
 
-from radar import CLAIM, REPORTER_WILL_FIX, normalize
+from radar import CLAIM, REPORTER_WILL_FIX, normalize, skip_reason
 
 
 class ClaimPatternTests(unittest.TestCase):
@@ -77,6 +77,40 @@ class ReporterWillFixPatternTests(unittest.TestCase):
             "Thanks, fixed in #12",
             "I cannot reproduce this",
         ])
+
+
+class CrossReferencedPullRequestTests(unittest.TestCase):
+    def issue(self, source_type="PullRequest", state="CLOSED",
+              will_close_target=False):
+        return {
+            "author": {"login": "reporter"},
+            "assignees": {"totalCount": 0},
+            "comments": {"totalCount": 0, "nodes": []},
+            "timelineItems": {"nodes": [{
+                "source": {"__typename": source_type, "state": state},
+                "willCloseTarget": will_close_target,
+            }]},
+            "body": "A bug report without a claim.",
+            "title": "Fix the bug",
+            "labels": {"nodes": []},
+        }
+
+    def test_closed_non_closing_pull_request_does_not_hide_issue(self):
+        issue = self.issue(state="CLOSED", will_close_target=False)
+        self.assertIsNone(skip_reason(issue, {"max_comments": 20}))
+
+    def test_open_pull_request_still_hides_issue(self):
+        issue = self.issue(state="OPEN", will_close_target=False)
+        self.assertEqual(skip_reason(issue, {"max_comments": 20}), "has PR")
+
+    def test_closing_pull_request_hides_issue(self):
+        issue = self.issue(state="CLOSED", will_close_target=True)
+        self.assertEqual(skip_reason(issue, {"max_comments": 20}), "has PR")
+
+    def test_cross_reference_to_non_pull_request_does_not_hide_issue(self):
+        issue = self.issue(source_type="Issue", state="OPEN",
+                           will_close_target=False)
+        self.assertIsNone(skip_reason(issue, {"max_comments": 20}))
 
 
 if __name__ == "__main__":
