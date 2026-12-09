@@ -1,0 +1,22 @@
+{
+  "description": "Python web frameworks and tooling",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    "django/django",
+    "fastapi/fastapi",
+    "encode/starlette",
+    "encode/httpx",
+    "pydantic/pydantic",
+    "sqlalchemy/sqlalchemy",
+    "pallets/flask"
+  ]
+}
