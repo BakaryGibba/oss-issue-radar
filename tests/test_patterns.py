@@ -1,0 +1,83 @@
+"""Tests for the CLAIM and REPORTER_WILL_FIX patterns in radar.py.
+
+Run from the repository root with: python -m unittest
+"""
+
+import unittest
+
+from radar import CLAIM, REPORTER_WILL_FIX, normalize
+
+
+class ClaimPatternTests(unittest.TestCase):
+    def assert_claims(self, phrases):
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIsNotNone(CLAIM.search(normalize(phrase)))
+
+    def assert_no_claim(self, phrases):
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIsNone(CLAIM.search(normalize(phrase)))
+
+    def test_claim_phrases_match(self):
+        self.assert_claims([
+            "I'd like to work on this",
+            "I would like to take this one",
+            "Can I take this one?",
+            "/take",
+            "/claim",
+            "I'm working on this",
+            "assign it to me",
+            "I have a fix ready",
+            "happy to open a PR",
+            "happy to send a PR",
+            # Typographic apostrophe, mapped by normalize().
+            "I’ll work on this",
+        ])
+
+    def test_non_claim_phrases_do_not_match(self):
+        self.assert_no_claim([
+            "I'd like to know why this fails",
+            "Can someone take a look?",
+            "Thanks for reporting this",
+            "This looks like a duplicate of #12",
+            "I can reproduce this on main",
+            "Would a PR be welcome here?",
+        ])
+
+
+class ReporterWillFixPatternTests(unittest.TestCase):
+    def assert_matches(self, phrases):
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIsNotNone(REPORTER_WILL_FIX.search(normalize(phrase)))
+
+    def assert_no_match(self, phrases):
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIsNone(REPORTER_WILL_FIX.search(normalize(phrase)))
+
+    def test_reporter_will_fix_phrases_match(self):
+        self.assert_matches([
+            "[x] I'd be interested in making a PR",
+            "happy to send a PR for this",
+            "I will open a pull request",
+            "I have a fix ready",
+            "would a PR be welcome?",
+            "I plan to submit a fix",
+            "I'd like to submit a PR",
+            "I can work on this",
+        ])
+
+    def test_other_phrases_do_not_match(self):
+        self.assert_no_match([
+            "I'd like to know why this fails",
+            "Can someone take a look?",
+            "A PR would be welcome from anyone",
+            "Thanks, fixed in #12",
+            "I cannot reproduce this",
+        ])
+
+
+if __name__ == "__main__":
+    unittest.main()
