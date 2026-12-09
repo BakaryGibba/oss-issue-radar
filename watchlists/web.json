@@ -1,0 +1,73 @@
+{
+  "description": "Python web frameworks, APIs, HTTP clients and ORMs",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    {
+      "repo": "django/django",
+      "labels": [
+        "easy pickings"
+      ]
+    },
+    {
+      "repo": "fastapi/fastapi",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "pallets/flask",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "encode/starlette",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "encode/httpx",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "pydantic/pydantic",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "sqlalchemy/sqlalchemy",
+      "labels": [
+        "good first issue",
+        "great first issue"
+      ]
+    },
+    {
+      "repo": "aio-libs/aiohttp",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    "litestar-org/litestar",
+    "psf/requests",
+    "pallets/werkzeug"
+  ]
+}
