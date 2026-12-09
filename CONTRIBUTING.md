@@ -1,0 +1,21 @@
+# Contributing
+
+Thanks for helping. The radar is small (one Python file, standard library only), so most changes are quick to review.
+
+## Ways to help
+
+- **Watchlists.** Add projects you know well to a list in [`watchlists/`](watchlists/), fix a label name, or start a list for a new field (web, Rust, climate, security…). For very large projects, use the `{"repo": ..., "labels": [...]}` form so only issues meant for outside contributors appear, and copy the label names exactly from the project's labels page.
+- **False positives.** If the radar reported an issue that was already claimed, or misread a project's claim method or AI policy, open a [false positive report](https://github.com/BakaryGibba/oss-issue-radar/issues/new?template=false-positive.yml) with a link to the issue.
+- **Code.** Pick a [good first issue](https://github.com/BakaryGibba/oss-issue-radar/labels/good%20first%20issue), comment that you are taking it, and open a pull request.
+
+## Before you open a pull request
+
+Run the radar once against a starter list and check that the output still makes sense:
+
+```bash
+GITHUB_TOKEN=$(gh auth token) WATCHLIST=medical-imaging python radar.py
+```
+
+This is a dry run: it prints candidates and changes nothing. Keep the radar free of third-party dependencies, so the Action starts in seconds.
+
+If you used an AI assistant, say so in the pull request. That's fine here; we just want reviewers to know.

@@ -1,0 +1,33 @@
+name: Suggest a project for a watchlist
+description: Add an open-source project to one of the starter watchlists, or propose a new list.
+labels: ["watchlist"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      placeholder: owner/name
+    validations:
+      required: true
+  - type: dropdown
+    id: list
+    attributes:
+      label: Which list?
+      options:
+        - ml-ai
+        - data-science
+        - llm-agents
+        - search-retrieval
+        - medical-imaging
+        - A new list (describe below)
+    validations:
+      required: true
+  - type: input
+    id: labels
+    attributes:
+      label: Labels for outside contributors (large projects only)
+      description: Copy them exactly from the project's labels page, e.g. "good first issue", "help wanted".
+  - type: textarea
+    id: why
+    attributes:
+      label: Anything else?

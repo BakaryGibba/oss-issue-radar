@@ -5,24 +5,35 @@ GitHub GraphQL API, and filters out issues that already have a linked pull
 request, an assignee, a claim comment, or a reporter who said they want to fix
 it themselves. For each project with a candidate it also reads AGENTS.md,
 CONTRIBUTING and the PR template to report how to claim an issue and what the
-project's AI policy is. Issues already reported are remembered in seen.json.
+project's AI policy is.
+
+Reports are GitHub issues labelled "radar-report" in your repository. They are
+also the radar's memory: an issue listed in a report from the last few weeks is
+not reported again, so there is no state file to commit.
 
 Usage:
     python radar.py              # print candidates (dry run)
     python radar.py --notify     # also open a GitHub issue listing them
-Requires GITHUB_TOKEN in the environment.
+Environment:
+    GITHUB_TOKEN       required
+    GITHUB_REPOSITORY  owner/name of the repository that receives reports
+    WATCHLIST          a watchlist file, or a starter list name such as "data-science"
+    CLOSE_PREVIOUS     "false" to keep older reports open (default: close them)
 """
 import argparse
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).parent
 API = 'https://api.github.com/graphql'
+REST = 'https://api.github.com'
+LABEL = 'radar-report'
 
 CLAIM = re.compile(
     r"(i'?d like to (work|take|pick)|i would like to (work|take)|can i (work|take|pick)|"
@@ -140,6 +151,15 @@ def graphql(token, query, variables):
     return data['data']
 
 
+def rest(token, method, path, body=None):
+    req = urllib.request.Request(
+        REST + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+        headers={'Authorization': f'bearer {token}', 'Accept': 'application/vnd.github+json',
+                 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.load(resp)
+
+
 def skip_reason(issue, cfg):
     """Return why an issue is not a candidate, or None if it is one."""
     if (issue['author'] or {}).get('login', '').endswith('[bot]'):
@@ -207,8 +227,39 @@ def find_candidates(token, cfg, seen):
     return found
 
 
-def notify(token, repo, candidates):
-    """Open one issue in the radar repo listing the candidates."""
+REPORTS_QUERY = """
+query($owner: String!, $name: String!, $since: DateTime!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    issues(labels: ["radar-report"], first: 100, after: $after, filterBy: {since: $since},
+           orderBy: {field: CREATED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes { number state body }
+    }
+  }
+}
+"""
+REPORTED_URL = re.compile(r'\]\((https://github\.com/[^/\s)]+/[^/\s)]+/issues/\d+)\)')
+
+
+def past_reports(token, repo, days):
+    """Return (issue URLs listed in recent reports, numbers of reports still open)."""
+    owner, name = repo.split('/')
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    seen, still_open, after = set(), [], None
+    while True:
+        page = graphql(token, REPORTS_QUERY, {'owner': owner, 'name': name, 'since': since,
+                                              'after': after})['repository']['issues']
+        for report in page['nodes']:
+            seen.update(REPORTED_URL.findall(report['body'] or ''))
+            if report['state'] == 'OPEN':
+                still_open.append(report['number'])
+        if not page['pageInfo']['hasNextPage']:
+            return seen, still_open
+        after = page['pageInfo']['endCursor']
+
+
+def notify(token, repo, candidates, previous):
+    """Open one report issue listing the candidates; return its number."""
     lines = ['New unclaimed issues in watched projects.', '',
              '> Before you start: claim the issue the way the **Claim** column says, read the project\'s '
              'rules (especially its AI policy), and open your pull request within a day or two of claiming.', '',
@@ -218,23 +269,28 @@ def notify(token, repo, candidates):
         lines.append(f"| {c['repo']} | [#{c['number']} {c['title'].replace('|', '/')}]({c['url']}) "
                      f"| {c['createdAt'][:10]} | {c['comments']} | {', '.join(c['labels']) or '-'} "
                      f"| {c.get('claim', 'comment first')} | {c.get('rules', '-')} |")
-    owner, name = repo.split('/')
-    repo_id = graphql(token, 'query($o:String!,$n:String!){repository(owner:$o,name:$n){id}}',
-                      {'o': owner, 'n': name})['repository']['id']
+    if previous:
+        lines += ['', 'Earlier reports: ' + ', '.join(f'#{n}' for n in previous[:10])]
+    lines += ['', '<sub>Sent by [OSS Issue Radar](https://github.com/BakaryGibba/oss-issue-radar).</sub>']
     title = f"Issue radar: {len(candidates)} new issue{'s' if len(candidates) != 1 else ''} ({datetime.now(timezone.utc):%Y-%m-%d})"
-    graphql(token, 'mutation($r:ID!,$t:String!,$b:String!){createIssue(input:{repositoryId:$r,title:$t,body:$b}){issue{url}}}',
-            {'r': repo_id, 't': title, 'b': '\n'.join(lines)})
+    try:
+        rest(token, 'POST', f'/repos/{repo}/labels',
+             {'name': LABEL, 'color': '0e8a16', 'description': 'Opened by OSS Issue Radar'})
+    except urllib.error.HTTPError as e:
+        if e.code != 422:  # 422: the label already exists
+            raise
+    return rest(token, 'POST', f'/repos/{repo}/issues',
+                {'title': title, 'body': '\n'.join(lines), 'labels': [LABEL]})['number']
 
 
-def load_seen(path, repo):
-    """Load reported issue URLs. A copy made from the template starts empty, because
-    seen.json records which repository it belongs to."""
-    if not path.exists():
-        return set()
-    data = json.loads(path.read_text())
-    if isinstance(data, list):  # older format without an owner
-        return set(data)
-    return set(data['seen']) if not repo or data.get('repo') == repo else set()
+def resolve_watchlist(value):
+    """Find a watchlist: a file in the current repository, a file shipped with the
+    radar, or a starter list name such as "data-science"."""
+    for path in (Path(value), HERE / value, HERE / 'watchlists' / f'{value}.json'):
+        if path.is_file():
+            return json.loads(path.read_text(encoding='utf-8'))
+    starters = ', '.join(sorted(p.stem for p in (HERE / 'watchlists').glob('*.json')))
+    sys.exit(f'Watchlist "{value}" not found. Use a JSON file in your repository or one of: {starters}')
 
 
 def main():
@@ -245,9 +301,14 @@ def main():
     token = os.environ.get('GITHUB_TOKEN')
     if not token:
         sys.exit('GITHUB_TOKEN is not set')
-    cfg = json.loads((HERE / os.environ.get('WATCHLIST', 'watchlist.json')).read_text())
-    seen_path = HERE / 'seen.json'
-    seen = load_seen(seen_path, os.environ.get('GITHUB_REPOSITORY'))
+    repo = os.environ.get('GITHUB_REPOSITORY')
+    if args.notify and not repo:
+        sys.exit('GITHUB_REPOSITORY is not set')
+    cfg = resolve_watchlist(os.environ.get('WATCHLIST') or 'watchlist.json')
+
+    # Remember a little longer than the longest lookback, so nothing is reported twice.
+    days = max(d for _, _, d in watch_entries(cfg)) + 2
+    seen, still_open = past_reports(token, repo, days) if repo else (set(), [])
 
     candidates = find_candidates(token, cfg, seen)
     for c in candidates:
@@ -256,10 +317,11 @@ def main():
         print('No new candidates.')
         return
     if args.notify:
-        notify(token, os.environ['GITHUB_REPOSITORY'], candidates)
-        seen.update(c['url'] for c in candidates)
-        seen_path.write_text(json.dumps({'repo': os.environ['GITHUB_REPOSITORY'], 'seen': sorted(seen)},
-                                        indent=1) + '\n')
+        number = notify(token, repo, candidates, still_open)
+        print(f'Opened report #{number}')
+        if os.environ.get('CLOSE_PREVIOUS', 'true').lower() != 'false':
+            for n in still_open:
+                rest(token, 'PATCH', f'/repos/{repo}/issues/{n}', {'state': 'closed', 'state_reason': 'completed'})
 
 
 if __name__ == '__main__':

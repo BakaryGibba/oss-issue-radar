@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/BakaryGibba/oss-issue-radar/discussions
+    about: Ask how to set up the radar, or share an idea, in Discussions.

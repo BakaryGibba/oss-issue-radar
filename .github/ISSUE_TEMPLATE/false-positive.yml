@@ -1,0 +1,29 @@
+name: False positive
+description: The radar reported an issue that was already claimed, or misread a project's rules.
+labels: ["false positive"]
+body:
+  - type: input
+    id: issue
+    attributes:
+      label: Link to the reported issue
+      placeholder: https://github.com/owner/name/issues/123
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What was wrong?
+      options:
+        - It was already claimed or assigned
+        - It already had a pull request
+        - The reporter said they would fix it
+        - The Claim column was wrong
+        - The Rules column (AI policy) was wrong
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Quote the comment or rule the radar missed, if there is one.

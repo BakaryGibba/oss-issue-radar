@@ -1,0 +1,30 @@
+name: OSS Issue Radar
+description: Find new, unclaimed issues in open-source projects, with each project's claim method and AI policy.
+author: Bakary Gibba
+branding:
+  icon: search
+  color: green
+
+inputs:
+  watchlist:
+    description: >
+      A starter list (ml-ai, data-science, llm-agents, search-retrieval, medical-imaging)
+      or the path of your own watchlist JSON file. Your own file needs actions/checkout first.
+    default: ml-ai
+  close-previous:
+    description: Close the previous report when a new one is opened.
+    default: "true"
+  token:
+    description: Token used to read projects and open the report issue.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find new unclaimed issues
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        WATCHLIST: ${{ inputs.watchlist }}
+        CLOSE_PREVIOUS: ${{ inputs.close-previous }}
+      run: python3 "$GITHUB_ACTION_PATH/radar.py" --notify

@@ -2,7 +2,7 @@
 
 **Find new, unclaimed issues in the open-source projects you care about, and see how each project wants you to contribute before you start.**
 
-Every few hours, a GitHub Action checks your watchlist and opens one issue in your repository, which reaches you as an ordinary GitHub notification:
+Every few hours, a GitHub Action checks your watchlist and opens one issue in your repository, which reaches you as an ordinary GitHub notification. Set it up by adding one workflow file; there is nothing to host or install.
 
 ![A real radar report: a GitHub issue listing two unclaimed llama_index issues with their Claim and Rules columns](docs/report.png)
 
@@ -16,11 +16,46 @@ Projects with stricter rules show them in the same columns:
 
 ## Quick start (2 minutes, nothing to install)
 
-1. Click **Use this template**, then **Create a new repository**. Your copy starts with an empty history of reported issues.
-2. Open the **Actions** tab, enable workflows, and run **Issue radar** once.
-3. Your first report appears in the **Issues** tab. From then on it runs every 3 hours.
+**Option A: add one file to any repository you own.** Create `.github/workflows/oss-radar.yml`:
 
-It watches 102 machine learning and data projects by default. To follow a different field, set `WATCHLIST` in [`.github/workflows/radar.yml`](.github/workflows/radar.yml) to one of the [starter lists](#starter-watchlists) below, or edit [`watchlist.json`](watchlist.json).
+```yaml
+name: OSS Issue Radar
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # every 3 hours
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: BakaryGibba/oss-issue-radar@v1
+        with:
+          watchlist: data-science   # or ml-ai, llm-agents, search-retrieval, medical-imaging
+```
+
+Then open the **Actions** tab, run **OSS Issue Radar** once, and your first report appears in the **Issues** tab. The repository needs Issues turned on.
+
+**Option B: copy the whole radar.** Click **Use this template**, then **Create a new repository**, then enable workflows in the **Actions** tab. You get the code too, so you can change the filters, and [`watchlist.json`](watchlist.json) follows 102 machine learning and data projects.
+
+### Your own watchlist
+
+Put a JSON file in your repository (see [Configure](#configure)) and check the repository out first:
+
+```yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: BakaryGibba/oss-issue-radar@v1
+        with:
+          watchlist: my-watchlist.json
+```
+
+| Input | Default | |
+| --- | --- | --- |
+| `watchlist` | `ml-ai` | a [starter list](#starter-watchlists) name, or the path of your own JSON file |
+| `close-previous` | `true` | close the previous report when a new one opens, so only the latest stays open |
+| `token` | `github.token` | token used to read projects and open the report |
 
 ## Why the Claim and Rules columns matter
 
@@ -43,7 +78,7 @@ An issue is skipped if it:
 - is a tracking issue or RFC;
 - has more than two comments, or an excluded label (`wontfix`, `question`, …).
 
-Every issue is reported once; `seen.json` remembers which.
+Every issue is reported once. Reports carry the `radar-report` label, and an issue listed in a recent report is not listed again, so there is no state file to commit.
 
 ## Starter watchlists
 
@@ -67,8 +102,8 @@ Other settings: `max_comments` (2) and `exclude_labels`. Each project costs abou
 ## Run locally
 
 ```bash
-GITHUB_TOKEN=$(gh auth token) python radar.py                                       # dry run: prints candidates
-GITHUB_TOKEN=$(gh auth token) WATCHLIST=watchlists/data-science.json python radar.py  # try a starter list
+GITHUB_TOKEN=$(gh auth token) python radar.py                          # dry run: prints candidates
+GITHUB_TOKEN=$(gh auth token) WATCHLIST=data-science python radar.py   # try a starter list
 ```
 
 The radar uses only the Python standard library.
@@ -76,13 +111,14 @@ The radar uses only the Python standard library.
 ## Contributions found with it
 
 - [MONAI #9278](https://github.com/Project-MONAI/MONAI/pull/9278): spatial and channel squeeze-and-excitation layers, and a fix for the QuickNAT network (merged)
+- [SimpleITK #2855](https://github.com/SimpleITK/SimpleITK/pull/2855): Python image operators now return `NotImplemented` for unsupported types, so NumPy arrays work on either side (merged)
 - [pandas #72623](https://github.com/pandas-dev/pandas/pull/72623) and [#72624](https://github.com/pandas-dev/pandas/pull/72624): documentation fixes (merged)
 
 Found something with your radar? Open a pull request adding it here.
 
 ## Contributing
 
-The easiest way to help is to improve the watchlists: add projects you know well to a starter list, fix a label name, or start a list for a new field. Bug reports about false positives (an issue that was already claimed, or a rule the radar misread) are very welcome too.
+The easiest way to help is to improve the watchlists: add projects you know well to a starter list, fix a label name, or start a list for a new field. Reports of false positives (an issue that was already claimed, or a rule the radar misread) are very welcome too. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/BakaryGibba/oss-issue-radar/labels/good%20first%20issue).
 
 ## License
 
