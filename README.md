@@ -45,7 +45,7 @@ Put a JSON file in your repository (see [Configure](#configure)) and check the r
 
 ```yaml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: BakaryGibba/oss-issue-radar@v1
         with:
           watchlist: my-watchlist.json
