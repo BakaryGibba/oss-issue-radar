@@ -89,6 +89,7 @@ Every issue is reported once. Reports carry the `radar-report` label, and an iss
 | [`watchlists/llm-agents.json`](watchlists/llm-agents.json) | vLLM, SGLang, llama.cpp, LangChain, LlamaIndex, DSPy, DeepSpeed… (17) |
 | [`watchlists/search-retrieval.json`](watchlists/search-retrieval.json) | FAISS, Sentence Transformers, MTEB, Lucene, OpenSearch, Qdrant… (11) |
 | [`watchlists/medical-imaging.json`](watchlists/medical-imaging.json) | MONAI, SimpleITK, nnU-Net, NiBabel, TorchIO, 3D Slicer (7) |
+| [`watchlists/web.json`](watchlists/web.json) | Django, FastAPI, Flask, Starlette, httpx, Pydantic, SQLAlchemy (7) |
 
 ## Configure
 
