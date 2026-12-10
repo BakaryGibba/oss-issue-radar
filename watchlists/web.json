@@ -12,12 +12,6 @@
   ],
   "repos": [
     {
-      "repo": "django/django",
-      "labels": [
-        "easy pickings"
-      ]
-    },
-    {
       "repo": "fastapi/fastapi",
       "labels": [
         "good first issue",
@@ -27,12 +21,11 @@
     {
       "repo": "pallets/flask",
       "labels": [
-        "good first issue",
-        "help wanted"
+        "good first issue"
       ]
     },
     {
-      "repo": "encode/starlette",
+      "repo": "Kludex/starlette",
       "labels": [
         "good first issue",
         "help wanted"
@@ -45,25 +38,19 @@
         "help wanted"
       ]
     },
-    {
-      "repo": "pydantic/pydantic",
-      "labels": [
-        "good first issue",
-        "help wanted"
-      ]
-    },
+    "pydantic/pydantic",
     {
       "repo": "sqlalchemy/sqlalchemy",
       "labels": [
-        "good first issue",
-        "great first issue"
+        "easy",
+        "fairly easy",
+        "help wanted"
       ]
     },
     {
       "repo": "aio-libs/aiohttp",
       "labels": [
-        "good first issue",
-        "help wanted"
+        "good first issue"
       ]
     },
     "litestar-org/litestar",
