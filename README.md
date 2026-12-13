@@ -56,6 +56,17 @@ Put a JSON file in your repository (see [Configure](#configure)) and check the r
 | `watchlist` | `ml-ai` | a [starter list](#starter-watchlists) name, or the path of your own JSON file |
 | `close-previous` | `true` | close the previous report when a new one opens, so only the latest stays open |
 | `token` | `github.token` | token used to read projects and open the report |
+| `webhook-url` | _(none)_ | optional Slack or Discord webhook; gets a one-line summary when a report opens |
+
+To also get pinged in Slack or Discord, create an incoming webhook there, store it as a repository secret, and pass it:
+
+```yaml
+        with:
+          watchlist: data-science
+          webhook-url: ${{ secrets.RADAR_WEBHOOK }}
+```
+
+The message is one line — how many new issues, and a link to the report. Slack and Discord webhooks are told apart by their URL, so the same input works for both.
 
 ## Why the Claim and Rules columns matter
 

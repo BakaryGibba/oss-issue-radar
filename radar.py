@@ -19,6 +19,8 @@ Environment:
     GITHUB_REPOSITORY  owner/name of the repository that receives reports
     WATCHLIST          a watchlist file, or a starter list name such as "data-science"
     CLOSE_PREVIOUS     "false" to keep older reports open (default: close them)
+    WEBHOOK_URL        optional Slack or Discord webhook; sent a one-line summary
+                       when a report opens (only with --notify)
 """
 import argparse
 import json
@@ -290,6 +292,28 @@ def notify(token, repo, candidates, previous):
                 {'title': title, 'body': '\n'.join(lines), 'labels': [LABEL]})['number']
 
 
+def webhook_payload(url, message):
+    """Return the JSON body for a Slack or Discord webhook, told apart by URL."""
+    if 'discord.com/api/webhooks' in url or 'discordapp.com/api/webhooks' in url:
+        return {'content': message}
+    if 'hooks.slack.com' in url:
+        return {'text': message}
+    # Unknown host: send both keys; each service ignores the one it does not use.
+    return {'content': message, 'text': message}
+
+
+def send_webhook(url, message):
+    """POST a one-line summary to a Slack or Discord webhook. Never fail the run."""
+    req = urllib.request.Request(
+        url, data=json.dumps(webhook_payload(url, message)).encode(),
+        headers={'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=30):
+            pass
+    except Exception as e:  # the report issue is already open; a webhook is a bonus
+        print(f'warning: webhook: {e}', file=sys.stderr)
+
+
 def resolve_watchlist(value):
     """Find a watchlist: a file in the current repository, a file shipped with the
     radar, or a starter list name such as "data-science"."""
@@ -326,6 +350,11 @@ def main():
     if args.notify:
         number = notify(token, repo, candidates, still_open)
         print(f'Opened report #{number}')
+        webhook = os.environ.get('WEBHOOK_URL')
+        if webhook:
+            send_webhook(webhook, f"Issue radar: {len(candidates)} new unclaimed "
+                                  f"issue{'s' if len(candidates) != 1 else ''} "
+                                  f"https://github.com/{repo}/issues/{number}")
         if os.environ.get('CLOSE_PREVIOUS', 'true').lower() != 'false':
             for n in still_open:
                 rest(token, 'PATCH', f'/repos/{repo}/issues/{n}', {'state': 'closed', 'state_reason': 'completed'})

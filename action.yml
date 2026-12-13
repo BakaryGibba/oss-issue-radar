@@ -17,6 +17,11 @@ inputs:
   token:
     description: Token used to read projects and open the report issue.
     default: ${{ github.token }}
+  webhook-url:
+    description: >
+      Optional Slack or Discord webhook URL. When a report opens, a one-line
+      summary is posted to it. Keep it in a secret, e.g. ${{ secrets.RADAR_WEBHOOK }}.
+    default: ""
 
 runs:
   using: composite
@@ -27,4 +32,5 @@ runs:
         GITHUB_TOKEN: ${{ inputs.token }}
         WATCHLIST: ${{ inputs.watchlist }}
         CLOSE_PREVIOUS: ${{ inputs.close-previous }}
+        WEBHOOK_URL: ${{ inputs.webhook-url }}
       run: python3 "$GITHUB_ACTION_PATH/radar.py" --notify
