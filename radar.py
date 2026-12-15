@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -145,11 +146,31 @@ query($owner: String!, $name: String!, $since: DateTime!, $labels: [String!]) {
 """
 
 
+def open_with_retry(req):
+    try:
+        return urllib.request.urlopen(req, timeout=30)
+    except urllib.error.HTTPError as e:
+        if e.code in (502, 503, 504):
+            delay = 1
+        elif e.code in (403, 429):
+            retry_after = e.headers.get('Retry-After')
+            if not retry_after or not retry_after.isdecimal():
+                raise
+            delay = int(retry_after)
+        else:
+            raise
+
+        e.close()
+        time.sleep(delay)
+
+    return urllib.request.urlopen(req, timeout=30)
+
+
 def graphql(token, query, variables):
     req = urllib.request.Request(
         API, data=json.dumps({'query': query, 'variables': variables}).encode(),
         headers={'Authorization': f'bearer {token}', 'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with open_with_retry(req) as resp:
         data = json.load(resp)
     if data.get('errors'):
         raise RuntimeError(data['errors'])
@@ -161,7 +182,7 @@ def rest(token, method, path, body=None):
         REST + path, method=method, data=json.dumps(body).encode() if body is not None else None,
         headers={'Authorization': f'bearer {token}', 'Accept': 'application/vnd.github+json',
                  'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with open_with_retry(req) as resp:
         return json.load(resp)
 
 
