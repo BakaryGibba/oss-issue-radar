@@ -8,7 +8,7 @@ branding:
 inputs:
   watchlist:
     description: >
-      A starter list (ml-ai, data-science, llm-agents, search-retrieval, medical-imaging)
+      A starter list (ml-ai, data-science, llm-agents, search-retrieval, medical-imaging, web)
       or the path of your own watchlist JSON file. Your own file needs actions/checkout first.
     default: ml-ai
   close-previous:
@@ -20,7 +20,8 @@ inputs:
   webhook-url:
     description: >
       Optional Slack or Discord webhook URL. When a report opens, a one-line
-      summary is posted to it. Keep it in a secret, e.g. ${{ secrets.RADAR_WEBHOOK }}.
+      summary is posted to it. Store the URL as a repository secret, such as
+      RADAR_WEBHOOK, and pass that secret in.
     default: ""
 
 runs:
