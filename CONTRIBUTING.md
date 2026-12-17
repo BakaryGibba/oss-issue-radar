@@ -8,6 +8,13 @@ Thanks for helping. The radar is small (one Python file, standard library only),
 - **False positives.** If the radar reported an issue that was already claimed, or misread a project's claim method or AI policy, open a [false positive report](https://github.com/BakaryGibba/oss-issue-radar/issues/new?template=false-positive.yml) with a link to the issue.
 - **Code.** Pick a [good first issue](https://github.com/BakaryGibba/oss-issue-radar/labels/good%20first%20issue), comment that you are taking it, and open a pull request.
 
+## Claiming an issue
+
+- Comment on the issue to claim it, with a line or two on your plan. A maintainer will assign it to you.
+- One issue at a time: open a pull request for your current issue before you claim another one. This keeps issues free for other people.
+- If an assigned issue has no pull request and no update for 7 days, it becomes free again so someone else can take it. If you need more time, just leave a comment.
+- Please don't claim an issue that is already assigned to someone else.
+
 ## Before you open a pull request
 
 Run the radar once against a starter list and check that the output still makes sense:
@@ -16,6 +23,6 @@ Run the radar once against a starter list and check that the output still makes 
 GITHUB_TOKEN=$(gh auth token) WATCHLIST=medical-imaging python radar.py
 ```
 
-This is a dry run: it prints candidates and changes nothing. Keep the radar free of third-party dependencies, so the Action starts in seconds.
+This is a dry run: it prints candidates and changes nothing. Also run the tests with `python -m unittest`. Keep the radar free of third-party dependencies, so the Action starts in seconds.
 
 If you used an AI assistant, say so in the pull request. That's fine here; we just want reviewers to know.
