@@ -87,6 +87,15 @@ AI_BAN = re.compile(
     r"\bno (?:ai|llm)[- ](?:generated )?(?:contributions|code|prs|pull requests)", re.I)
 AI_DISCLOSE = re.compile(r"disclos\w*[^.\n]{0,120}" + AI_WORD + r"|" + AI_WORD + r"[^.\n]{0,120}disclos", re.I)
 AI_MENTION = re.compile(AI_WORD + r"[^.\n]{0,60}(?:policy|assist|generated|tool|contribution)", re.I)
+CLOSED_TO_OUTSIDE = re.compile(
+    r"(?:do(?:es)? not|don't|doesn't|will not|won't|not(?:\s+currently)?)\s+"
+    r"(?:accept|accepting|welcome|welcoming|take|taking)\s+"
+    r"(?:(?:external|outside|community|unsolicited)\s+)?"
+    r"(?:contributions?|pull requests?|prs?)\b"
+    r"(?:\s+from\s+(?:external|outside)\s+(?:developers?|contributors?)\b)?"
+    r"(?!\s+(?:without|unless|that|if|which|containing|from\s+bots)\b)",
+    re.I,
+)
 
 
 def contribution_rules(token, full):
@@ -111,6 +120,8 @@ def contribution_rules(token, full):
         claim = 'comment first'
 
     notes = []
+    if CLOSED_TO_OUTSIDE.search(normalize(guide)):
+        notes.append('closed to outside contributors')
     if AI_BAN.search(guide):
         notes.append('**restricts AI-generated work, read first**')
     elif AI_DISCLOSE.search(guide):
