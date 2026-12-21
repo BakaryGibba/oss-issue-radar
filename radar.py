@@ -73,6 +73,7 @@ query($owner: String!, $name: String!) {
     c2: object(expression: "HEAD:.github/CONTRIBUTING.md") { ... on Blob { text } }
     c3: object(expression: "HEAD:docs/CONTRIBUTING.md") { ... on Blob { text } }
     c4: object(expression: "HEAD:CONTRIBUTING.rst") { ... on Blob { text } }
+    c5: object(expression: "HEAD:docs/contributing.md") { ... on Blob { text } }
     prt: object(expression: "HEAD:.github/PULL_REQUEST_TEMPLATE.md") { ... on Blob { text } }
     workflows: object(expression: "HEAD:.github/workflows") {
       ... on Tree { entries { object { ... on Blob { text } } } }
@@ -92,10 +93,15 @@ CLOSED_TO_OUTSIDE = re.compile(
     r"(?:accept|accepting|welcome|welcoming|take|taking)\s+"
     r"(?:(?:external|outside|community|unsolicited)\s+)?"
     r"(?:contributions?|pull requests?|prs?)\b"
-    r"(?:\s+from\s+(?:external|outside)\s+(?:developers?|contributors?)\b)?"
-    r"(?!\s+(?:without|unless|that|if|which|containing|from\s+bots)\b)",
+    # Not a conditional rule ("... without tests", "... that break X").
+    r"(?!\s+(?:without|unless|that|if|which|containing)\b)"
+    # "... from <someone>" only counts for external or outside people, so
+    # "contributions from fully autonomous agents" (an AI rule) is not a match.
+    r"(?!\s+from\s+(?!(?:external|outside)\b))",
     re.I,
 )
+# Markdown emphasis such as "does *not* accept" would hide the words above.
+EMPHASIS = re.compile(r"\*+|(?<!\w)_+|_+(?!\w)")
 
 
 def contribution_rules(token, full):
@@ -107,7 +113,7 @@ def contribution_rules(token, full):
         print(f'warning: rules for {full}: {e}', file=sys.stderr)
         return {'claim': 'comment first', 'rules': '-'}
     text = lambda key: ((repo.get(key) or {}).get('text') or '')
-    guide = '\n'.join(text(k) for k in ('agents', 'c1', 'c2', 'c3', 'c4', 'prt'))
+    guide = '\n'.join(text(k) for k in ('agents', 'c1', 'c2', 'c3', 'c4', 'c5', 'prt'))
     bots = '\n'.join(((e.get('object') or {}).get('text') or '')
                      for e in ((repo.get('workflows') or {}).get('entries') or []))
 
@@ -120,7 +126,7 @@ def contribution_rules(token, full):
         claim = 'comment first'
 
     notes = []
-    if CLOSED_TO_OUTSIDE.search(normalize(guide)):
+    if CLOSED_TO_OUTSIDE.search(EMPHASIS.sub('', normalize(guide))):
         notes.append('closed to outside contributors')
     if AI_BAN.search(guide):
         notes.append('**restricts AI-generated work, read first**')

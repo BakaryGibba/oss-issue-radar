@@ -76,7 +76,7 @@ class ContributionRulesTests(unittest.TestCase):
 
     def test_detects_closed_to_outside_contributors_and_puts_it_first(self):
         pydantic_text = (
-            "As of November 2026, Pydantic does not accept contributions from "
+            "As of November 2026, Pydantic does *not* accept contributions from "
             "external developers, apart from trivial fixes (typo, docs tweak). "
             "Please disclose any AI assistance."
         )
@@ -108,6 +108,15 @@ class ContributionRulesTests(unittest.TestCase):
                 {"claim": "comment first", "rules": "-"},
                 msg=benign,
             )
+        # apache/datafusion's AI rule: restricts AI work, but is not a closed project.
+        self.assertEqual(
+            self.run_with_repo(
+                fake_repo_payload(
+                    c1="We do not accept contributions from fully autonomous agents or bots."
+                )
+            ),
+            {"claim": "comment first", "rules": "**restricts AI-generated work, read first**"},
+        )
 
     def test_defaults_and_agents_link_and_error_fallback(self):
         self.assertEqual(
