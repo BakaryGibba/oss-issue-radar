@@ -75,6 +75,14 @@ class ReporterWillFixPatternTests(unittest.TestCase):
             "I plan to submit a fix",
             "I'd like to submit a PR",
             "I can work on this",
+            # faiss #6166, via #120: a word before "PR", and a fix
+            # that is not followed by "ready".
+            "Happy to open a draft PR :)",
+            "I have a small fix, and `test_ondisk_merge_with_shift_ids` "
+            "with uneven shards fails without it and passes with it.",
+            "I have a quick fix for this",
+            "I have a simple fix for this",
+            "happy to send a small fix",
         ])
 
     def test_other_phrases_do_not_match(self):
@@ -86,6 +94,9 @@ class ReporterWillFixPatternTests(unittest.TestCase):
             "A PR would be welcome from anyone",
             "Thanks, fixed in #12",
             "I cannot reproduce this",
+            "Does anyone have a small fix?",
+            "Happy to review a draft PR",
+            "I have a small question about the fix",
         ])
 
 
