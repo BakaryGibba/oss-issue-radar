@@ -1,0 +1,112 @@
+{
+  "description": "Cloud-native infrastructure and Go tooling",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    {
+      "repo": "kubernetes/kubernetes",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "helm/helm",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "open-telemetry/opentelemetry-collector",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "open-telemetry/opentelemetry-go",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "containerd/containerd",
+      "labels": [
+        "exp/beginner",
+        "kind/help-wanted"
+      ]
+    },
+    {
+      "repo": "argoproj/argo-cd",
+      "labels": [
+        "good first issue",
+        "help-wanted"
+      ]
+    },
+    {
+      "repo": "cilium/cilium",
+      "labels": [
+        "good-first-issue",
+        "help-wanted"
+      ]
+    },
+    {
+      "repo": "caddyserver/caddy",
+      "labels": [
+        "good first issue :baby_chick:",
+        "help wanted :sos:"
+      ]
+    },
+    {
+      "repo": "etcd-io/etcd",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "traefik/traefik",
+      "labels": [
+        "contributor/good-first-issue"
+      ]
+    },
+    {
+      "repo": "fluxcd/flux2",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "coredns/coredns",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    }
+  ]
+}
