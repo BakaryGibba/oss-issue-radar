@@ -19,6 +19,9 @@ body:
         - llm-agents
         - search-retrieval
         - medical-imaging
+        - web
+        - javascript
+        - cloud-native
         - A new list (describe below)
     validations:
       required: true
