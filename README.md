@@ -53,10 +53,21 @@ Put a JSON file in your repository (see [Configure](#configure)) and check the r
 
 | Input | Default | |
 | --- | --- | --- |
-| `watchlist` | `ml-ai` | a [starter list](#starter-watchlists) name, or the path of your own JSON file |
+| `watchlist` | `ml-ai` | a [starter list](#starter-watchlists) name, or the path of your own JSON file; [several](#follow-several-watchlists) can be separated by commas |
 | `close-previous` | `true` | close the previous report when a new one opens, so only the latest stays open |
 | `token` | `github.token` | token used to read projects and open the report |
 | `webhook-url` | _(none)_ | optional Slack or Discord webhook; gets a one-line summary when a report opens |
+
+### Follow several watchlists
+
+Separate names or paths with commas to get one report covering all of them:
+
+```yaml
+        with:
+          watchlist: web, javascript
+```
+
+Each list keeps its own settings (`lookback_days`, `max_comments`, `exclude_labels`, …), and an issue found by two lists is listed once. Paths of your own files work the same way, after `actions/checkout`.
 
 To also get pinged in Slack or Discord, create an incoming webhook there, store it as a repository secret, and pass it:
 
@@ -118,6 +129,7 @@ Other settings: `max_comments` (2) and `exclude_labels`. Each project costs abou
 ```bash
 GITHUB_TOKEN=$(gh auth token) python radar.py                          # dry run: prints candidates
 GITHUB_TOKEN=$(gh auth token) WATCHLIST=data-science python radar.py   # try a starter list
+GITHUB_TOKEN=$(gh auth token) WATCHLIST=web,javascript python radar.py   # several lists
 ```
 
 The radar uses only the Python standard library.
