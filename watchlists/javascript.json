@@ -1,0 +1,97 @@
+{
+  "description": "JavaScript and TypeScript runtimes, frameworks, compilers, build tools, linters, formatters and test runners",
+  "lookback_days": 7,
+  "labelled_lookback_days": 30,
+  "max_comments": 2,
+  "exclude_labels": [
+    "wontfix",
+    "invalid",
+    "duplicate",
+    "question",
+    "awaiting feedback"
+  ],
+  "repos": [
+    {
+      "repo": "nodejs/node",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "microsoft/TypeScript",
+      "labels": [
+        "Help Wanted"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "labels": [
+        "good first issue",
+        "help wanted",
+        "contribution welcome"
+      ]
+    },
+    {
+      "repo": "vercel/next.js",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "sveltejs/svelte",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "eslint/eslint",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "prettier/prettier",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "babel/babel",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "vuejs/core",
+      "labels": [
+        "good first issue"
+      ]
+    },
+    {
+      "repo": "webpack/webpack",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    },
+    {
+      "repo": "jestjs/jest",
+      "labels": [
+        "good first issue",
+        "Help Wanted"
+      ]
+    },
+    {
+      "repo": "vitest-dev/vitest",
+      "labels": [
+        "good first issue",
+        "help wanted"
+      ]
+    }
+  ]
+}

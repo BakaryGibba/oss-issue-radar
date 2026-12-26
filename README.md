@@ -100,6 +100,7 @@ Every issue is reported once. Reports carry the `radar-report` label, and an iss
 | [`watchlists/llm-agents.json`](watchlists/llm-agents.json) | vLLM, SGLang, llama.cpp, LangChain, LlamaIndex, DSPy, DeepSpeed… (17) |
 | [`watchlists/search-retrieval.json`](watchlists/search-retrieval.json) | FAISS, Sentence Transformers, MTEB, Lucene, OpenSearch, Qdrant… (11) |
 | [`watchlists/web.json`](watchlists/web.json) | FastAPI, Flask, Starlette, httpx, SQLAlchemy, Litestar… (9) |
+| [`watchlists/javascript.json`](watchlists/javascript.json) | Node.js, TypeScript, Vite, Next.js, Svelte, ESLint, Prettier, Babel, Vue, webpack, Jest, Vitest (12) |
 | [`watchlists/cloud-native.json`](watchlists/cloud-native.json) | Kubernetes, Prometheus, Grafana, Helm, OpenTelemetry, containerd, Cilium, Caddy… (14) |
 | [`watchlists/medical-imaging.json`](watchlists/medical-imaging.json) | MONAI, SimpleITK, nnU-Net, NiBabel, TorchIO, 3D Slicer (7) |
 
