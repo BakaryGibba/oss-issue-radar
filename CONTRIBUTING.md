@@ -5,6 +5,8 @@ Thanks for helping. The radar is small (one Python file, standard library only),
 ## Ways to help
 
 - **Watchlists.** Add projects you know well to a list in [`watchlists/`](watchlists/), fix a label name, or start a list for a new field (web, Rust, climate, security…). For very large projects, use the `{"repo": ..., "labels": [...]}` form so only issues meant for outside contributors appear, and copy the label names exactly from the project's labels page.
+
+  A project fits a watchlist when it is at least 3 months old, has recent activity, is used by people other than its author, and merges pull requests from outside contributors. You can suggest your own project if it meets this; please say that you maintain it.
 - **False positives.** If the radar reported an issue that was already claimed, or misread a project's claim method or AI policy, open a [false positive report](https://github.com/BakaryGibba/oss-issue-radar/issues/new?template=false-positive.yml) with a link to the issue.
 - **Code.** Pick a [good first issue](https://github.com/BakaryGibba/oss-issue-radar/labels/good%20first%20issue), comment that you are taking it, and open a pull request.
 
