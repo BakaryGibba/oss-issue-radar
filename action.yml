@@ -10,6 +10,7 @@ inputs:
     description: >
       A starter list (ml-ai, data-science, llm-agents, search-retrieval, medical-imaging, web)
       or the path of your own watchlist JSON file. Your own file needs actions/checkout first.
+      Separate several with commas, such as "web, javascript"; each keeps its own settings.
     default: ml-ai
   close-previous:
     description: Close the previous report when a new one is opened.
