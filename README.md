@@ -58,6 +58,16 @@ Put a JSON file in your repository (see [Configure](#configure)) and check the r
 | `token` | `github.token` | token used to read projects and open the report |
 | `webhook-url` | _(none)_ | optional Slack or Discord webhook; gets a one-line summary when a report opens |
 
+To also get pinged in Slack or Discord, create an incoming webhook there, store it as a repository secret, and pass it:
+
+```yaml
+        with:
+          watchlist: data-science
+          webhook-url: ${{ secrets.RADAR_WEBHOOK }}
+```
+
+The message is one line — how many new issues, and a link to the report. Slack and Discord webhooks are told apart by their URL, so the same input works for both.
+
 ### Follow several watchlists
 
 Separate names or paths with commas to get one report covering all of them:
@@ -68,16 +78,6 @@ Separate names or paths with commas to get one report covering all of them:
 ```
 
 Each list keeps its own settings (`lookback_days`, `max_comments`, `exclude_labels`, …), and an issue found by two lists is listed once. Paths of your own files work the same way, after `actions/checkout`.
-
-To also get pinged in Slack or Discord, create an incoming webhook there, store it as a repository secret, and pass it:
-
-```yaml
-        with:
-          watchlist: data-science
-          webhook-url: ${{ secrets.RADAR_WEBHOOK }}
-```
-
-The message is one line — how many new issues, and a link to the report. Slack and Discord webhooks are told apart by their URL, so the same input works for both.
 
 ## Why the Claim and Rules columns matter
 
