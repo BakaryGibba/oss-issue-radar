@@ -79,6 +79,8 @@ Separate names or paths with commas to get one report covering all of them:
 
 Each list keeps its own settings (`lookback_days`, `max_comments`, `exclude_labels`, …), and an issue found by two lists is listed once. Paths of your own files work the same way, after `actions/checkout`.
 
+If the radar helps you find an issue, please [star the repository](https://github.com/BakaryGibba/oss-issue-radar). It helps other contributors find it too.
+
 ## Why the Claim and Rules columns matter
 
 Projects differ in how they want contributions, and maintainers are spending more and more time on pull requests that ignore their rules. pandas, for example, assigns issues through a `/take` comment, requires AI use to be disclosed, and asks AI-assisted contributors to follow its `AGENTS.md`. Other projects restrict AI-generated work altogether.
@@ -145,6 +147,24 @@ Found something with your radar? Open a pull request adding it here.
 ## Contributing
 
 The easiest way to help is to improve the watchlists: add projects you know well to a starter list, fix a label name, or start a list for a new field. Reports of false positives (an issue that was already claimed, or a rule the radar misread) are very welcome too. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/BakaryGibba/oss-issue-radar/labels/good%20first%20issue).
+
+## Contributors
+
+Thank you to everyone whose work is part of the radar:
+
+- [@haseemajaz](https://github.com/haseemajaz): tests for the claim patterns ([#66](https://github.com/BakaryGibba/oss-issue-radar/pull/66))
+- [@badrisatyam1-ctrl](https://github.com/badrisatyam1-ctrl): ignoring closed pull requests that did not fix an issue ([#76](https://github.com/BakaryGibba/oss-issue-radar/pull/76))
+- [@Phantom6Paradise7](https://github.com/Phantom6Paradise7): the web watchlist ([#64](https://github.com/BakaryGibba/oss-issue-radar/pull/64))
+- [@sy815twty-spec](https://github.com/sy815twty-spec): Slack and Discord notifications ([#83](https://github.com/BakaryGibba/oss-issue-radar/pull/83))
+- [@Aaryanvyas](https://github.com/Aaryanvyas): better claim detection, tests for the rules reader, and per-project label exclusions ([#84](https://github.com/BakaryGibba/oss-issue-radar/pull/84), [#87](https://github.com/BakaryGibba/oss-issue-radar/pull/87), [#89](https://github.com/BakaryGibba/oss-issue-radar/pull/89))
+- [@virtuallynaman](https://github.com/virtuallynaman): retries when the GitHub API has a temporary error ([#91](https://github.com/BakaryGibba/oss-issue-radar/pull/91))
+- [@2389400626lh-ops](https://github.com/2389400626lh-ops): flagging projects closed to outside contributors ([#98](https://github.com/BakaryGibba/oss-issue-radar/pull/98))
+- [@Brilliancoder](https://github.com/Brilliancoder): catching reporters who plan to fix their own issue ([#121](https://github.com/BakaryGibba/oss-issue-radar/pull/121))
+- [@chiragjangiir](https://github.com/chiragjangiir): the cloud-native watchlist ([#125](https://github.com/BakaryGibba/oss-issue-radar/pull/125))
+- [@LokeshBalaji-11](https://github.com/LokeshBalaji-11): corrections to the watchlist table ([#128](https://github.com/BakaryGibba/oss-issue-radar/pull/128))
+- [@jeremyjpj0916](https://github.com/jeremyjpj0916): the JavaScript and TypeScript watchlist ([#130](https://github.com/BakaryGibba/oss-issue-radar/pull/130))
+- [@IrisBud](https://github.com/IrisBud): the missing lists in the suggestion form ([#138](https://github.com/BakaryGibba/oss-issue-radar/pull/138))
+- [@ReeceHarding](https://github.com/ReeceHarding): following several watchlists in one run ([#140](https://github.com/BakaryGibba/oss-issue-radar/pull/140))
 
 ## License
 

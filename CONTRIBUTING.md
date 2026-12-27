@@ -28,3 +28,12 @@ GITHUB_TOKEN=$(gh auth token) WATCHLIST=medical-imaging python radar.py
 This is a dry run: it prints candidates and changes nothing. Also run the tests with `python -m unittest`. Keep the radar free of third-party dependencies, so the Action starts in seconds.
 
 If you used an AI assistant, say so in the pull request. That's fine here; we just want reviewers to know.
+
+## Support the project
+
+Every merged contribution is credited in the README's [Contributors](README.md#contributors) section. We also ask every contributor for two small things that help the project grow:
+
+1. **Star the repository** if you think the radar is useful. Stars are how other contributors find it, and more contributors means more projects covered.
+2. **Try the radar yourself.** The [quick start](README.md#quick-start-2-minutes-nothing-to-install) takes two minutes and may find your next contribution.
+
+Neither affects whether your pull request is reviewed or merged.
