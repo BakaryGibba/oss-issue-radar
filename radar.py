@@ -1,7 +1,7 @@
 """Find new, unclaimed issues in open-source projects, with each project's contribution rules.
 
-Reads a watchlist (watchlist.json, or the file named by $WATCHLIST), queries the
-GitHub GraphQL API, and filters out issues that already have a linked pull
+Reads one or more watchlists (watchlist.json, or those named by $WATCHLIST),
+queries the GitHub GraphQL API, and filters out issues that already have a linked pull
 request, an assignee, a claim comment, or a reporter who said they want to fix
 it themselves. For each project with a candidate it also reads AGENTS.md,
 CONTRIBUTING and the PR template to report how to claim an issue and what the
@@ -17,7 +17,8 @@ Usage:
 Environment:
     GITHUB_TOKEN       required
     GITHUB_REPOSITORY  owner/name of the repository that receives reports
-    WATCHLIST          a watchlist file, or a starter list name such as "data-science"
+    WATCHLIST          a watchlist file, or a starter list name such as "data-science";
+                       separate several with commas, such as "web, javascript"
     CLOSE_PREVIOUS     "false" to keep older reports open (default: close them)
     WEBHOOK_URL        optional Slack or Discord webhook; sent a one-line summary
                        when a report opens (only with --notify)
@@ -279,6 +280,17 @@ def find_candidates(token, cfg, seen):
     return found
 
 
+def find_across_watchlists(token, cfgs, seen):
+    """Search each watchlist with its own settings; an issue on two lists is listed once."""
+    seen = set(seen)
+    found = []
+    for cfg in cfgs:
+        candidates = find_candidates(token, cfg, seen)
+        seen.update(c['url'] for c in candidates)
+        found += candidates
+    return found
+
+
 REPORTS_QUERY = """
 query($owner: String!, $name: String!, $since: DateTime!, $after: String) {
   repository(owner: $owner, name: $name) {
@@ -367,6 +379,12 @@ def resolve_watchlist(value):
     sys.exit(f'Watchlist "{value}" not found. Use a JSON file in your repository or one of: {starters}')
 
 
+def resolve_watchlists(value):
+    """Load every watchlist in a comma-separated value such as "web, javascript"."""
+    names = [name.strip() for name in value.split(',') if name.strip()]
+    return [resolve_watchlist(name) for name in names or [value]]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--notify', action='store_true', help='open a GitHub issue with the results')
@@ -378,13 +396,13 @@ def main():
     repo = os.environ.get('GITHUB_REPOSITORY')
     if args.notify and not repo:
         sys.exit('GITHUB_REPOSITORY is not set')
-    cfg = resolve_watchlist(os.environ.get('WATCHLIST') or 'watchlist.json')
+    cfgs = resolve_watchlists(os.environ.get('WATCHLIST') or 'watchlist.json')
 
     # Remember a little longer than the longest lookback, so nothing is reported twice.
-    days = max(d for _, _, d, _ in watch_entries(cfg)) + 2
+    days = max(d for cfg in cfgs for _, _, d, _ in watch_entries(cfg)) + 2
     seen, still_open = past_reports(token, repo, days) if repo else (set(), [])
 
-    candidates = find_candidates(token, cfg, seen)
+    candidates = find_across_watchlists(token, cfgs, seen)
     for c in candidates:
         print(f"{c['repo']}#{c['number']}  {c['createdAt'][:10]}  {c['title']}\n    {c['url']}")
     if not candidates:
