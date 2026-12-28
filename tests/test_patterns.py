@@ -82,6 +82,11 @@ class ReporterWillFixPatternTests(unittest.TestCase):
             "with uneven shards fails without it and passes with it.",
             "I have a quick fix for this",
             "I have a simple fix for this",
+            "I have a small patch with a regression test for option 1 if that's the intended behaviour.",
+            "I have a patch for this",
+            "I have a PR for this",
+            "I have the quick PR",
+            "I have a fix for this",
             "happy to send a small fix",
         ])
 
@@ -95,6 +100,10 @@ class ReporterWillFixPatternTests(unittest.TestCase):
             "Thanks, fixed in #12",
             "I cannot reproduce this",
             "Does anyone have a small fix?",
+            "Does anyone have a small patch?",
+            "I have a question about the patch",
+            "I have a problem with this",
+            "Do I have a patch for this?",
             "Happy to review a draft PR",
             "I have a small question about the fix",
         ])
