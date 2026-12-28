@@ -322,17 +322,33 @@ def past_reports(token, repo, days):
         after = page['pageInfo']['endCursor']
 
 
-def notify(token, repo, candidates, previous):
-    """Open one report issue listing the candidates; return its number."""
-    lines = ['New unclaimed issues in watched projects.', '',
-             '> Before you start: claim the issue the way the **Claim** column says, read the project\'s '
-             'rules (especially its AI policy), and open your pull request within a day or two of claiming.', '',
-             '| Project | Issue | Opened | Comments | Labels | Claim | Rules |',
+def candidate_table(candidates):
+    """Return the Markdown table of candidates used by the report issue and step summary."""
+    lines = ['| Project | Issue | Opened | Comments | Labels | Claim | Rules |',
              '| --- | --- | --- | ---: | --- | --- | --- |']
     for c in candidates:
         lines.append(f"| {c['repo']} | [#{c['number']} {c['title'].replace('|', '/')}]({c['url']}) "
                      f"| {c['createdAt'][:10]} | {c['comments']} | {', '.join(c['labels']) or '-'} "
                      f"| {c.get('claim', 'comment first')} | {c.get('rules', '-')} |")
+    return lines
+
+
+def write_step_summary(candidates):
+    """Append the results to the Actions job summary when GitHub asks for one."""
+    path = os.environ.get('GITHUB_STEP_SUMMARY')
+    if not path:
+        return
+    lines = candidate_table(candidates) if candidates else ['No new candidates.']
+    with open(path, 'a', encoding='utf-8') as summary:
+        summary.write('\n'.join(lines) + '\n')
+
+
+def notify(token, repo, candidates, previous):
+    """Open one report issue listing the candidates; return its number."""
+    lines = ['New unclaimed issues in watched projects.', '',
+             '> Before you start: claim the issue the way the **Claim** column says, read the project\'s '
+             'rules (especially its AI policy), and open your pull request within a day or two of claiming.', '',
+             *candidate_table(candidates)]
     if previous:
         lines += ['', 'Earlier reports: ' + ', '.join(f'#{n}' for n in previous[:10])]
     lines += ['', '<sub>Sent by [OSS Issue Radar](https://github.com/BakaryGibba/oss-issue-radar).</sub>']
@@ -405,6 +421,7 @@ def main():
     candidates = find_across_watchlists(token, cfgs, seen)
     for c in candidates:
         print(f"{c['repo']}#{c['number']}  {c['createdAt'][:10]}  {c['title']}\n    {c['url']}")
+    write_step_summary(candidates)
     if not candidates:
         print('No new candidates.')
         return
