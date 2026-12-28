@@ -165,6 +165,8 @@ Thank you to everyone whose work is part of the radar:
 - [@jeremyjpj0916](https://github.com/jeremyjpj0916): the JavaScript and TypeScript watchlist ([#130](https://github.com/BakaryGibba/oss-issue-radar/pull/130))
 - [@IrisBud](https://github.com/IrisBud): the missing lists in the suggestion form ([#138](https://github.com/BakaryGibba/oss-issue-radar/pull/138))
 - [@ReeceHarding](https://github.com/ReeceHarding): following several watchlists in one run ([#140](https://github.com/BakaryGibba/oss-issue-radar/pull/140))
+- [@ironutility1996-stack](https://github.com/ironutility1996-stack): catching reporters who already have a patch ([#145](https://github.com/BakaryGibba/oss-issue-radar/pull/145))
+- [@Djekia](https://github.com/Djekia): results on the Actions run page ([#146](https://github.com/BakaryGibba/oss-issue-radar/pull/146))
 
 ## License
 
