@@ -12,6 +12,11 @@ inputs:
       or the path of your own watchlist JSON file. Your own file needs actions/checkout first.
       Separate several with commas, such as "web, javascript"; each keeps its own settings.
     default: ml-ai
+  languages:
+    description: >
+      Optional comma-separated list of primary project languages, such as "Python, Go".
+      Matching ignores case. Leave empty to include all projects.
+    default: ""
   close-previous:
     description: Close the previous report when a new one is opened.
     default: "true"
@@ -33,6 +38,7 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
         WATCHLIST: ${{ inputs.watchlist }}
+        LANGUAGES: ${{ inputs.languages }}
         CLOSE_PREVIOUS: ${{ inputs.close-previous }}
         WEBHOOK_URL: ${{ inputs.webhook-url }}
       run: python3 "$GITHUB_ACTION_PATH/radar.py" --notify
