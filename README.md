@@ -54,6 +54,7 @@ Put a JSON file in your repository (see [Configure](#configure)) and check the r
 | Input | Default | |
 | --- | --- | --- |
 | `watchlist` | `ml-ai` | a [starter list](#starter-watchlists) name, or the path of your own JSON file; [several](#follow-several-watchlists) can be separated by commas |
+| `languages` | _(all)_ | [filter projects by their primary language](#filter-projects-by-language), ignoring case |
 | `close-previous` | `true` | close the previous report when a new one opens, so only the latest stays open |
 | `token` | `github.token` | token used to read projects and open the report |
 | `webhook-url` | _(none)_ | optional Slack or Discord webhook; gets a one-line summary when a report opens |
@@ -80,6 +81,18 @@ Separate names or paths with commas to get one report covering all of them:
 Each list keeps its own settings (`lookback_days`, `max_comments`, `exclude_labels`, …), and an issue found by two lists is listed once. Paths of your own files work the same way, after `actions/checkout`.
 
 If the radar helps you find an issue, please [star the repository](https://github.com/BakaryGibba/oss-issue-radar). It helps other contributors find it too.
+
+### Filter projects by language
+
+This example follows Python and Go projects across two watchlists.
+
+```yaml
+        with:
+          watchlist: ml-ai, cloud-native
+          languages: python, go
+```
+
+The filter uses each project's primary language on GitHub. A Python project can still have an issue about C++ code. With a filter, the radar logs each skipped project, including projects with no primary language. Leave `languages` empty to include all projects.
 
 ## Why the Claim and Rules columns matter
 
@@ -132,6 +145,7 @@ Other settings: `max_comments` (2) and `exclude_labels`. Each project costs abou
 GITHUB_TOKEN=$(gh auth token) python radar.py                          # dry run: prints candidates
 GITHUB_TOKEN=$(gh auth token) WATCHLIST=data-science python radar.py   # try a starter list
 GITHUB_TOKEN=$(gh auth token) WATCHLIST=web,javascript python radar.py   # several lists
+GITHUB_TOKEN=$(gh auth token) WATCHLIST=ml-ai,cloud-native LANGUAGES=python,go python radar.py
 ```
 
 The radar uses only the Python standard library.

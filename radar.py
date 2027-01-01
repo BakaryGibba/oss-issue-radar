@@ -19,6 +19,7 @@ Environment:
     GITHUB_REPOSITORY  owner/name of the repository that receives reports
     WATCHLIST          a watchlist file, or a starter list name such as "data-science";
                        separate several with commas, such as "web, javascript"
+    LANGUAGES          optional comma-separated primary languages, such as "Python, Go"
     CLOSE_PREVIOUS     "false" to keep older reports open (default: close them)
     WEBHOOK_URL        optional Slack or Discord webhook; sent a one-line summary
                        when a report opens (only with --notify)
@@ -144,6 +145,7 @@ def contribution_rules(token, full):
 QUERY = """
 query($owner: String!, $name: String!, $since: DateTime!, $labels: [String!]) {
   repository(owner: $owner, name: $name) {
+    primaryLanguage { name }
     issues(states: OPEN, first: 50, orderBy: {field: CREATED_AT, direction: DESC},
            filterBy: {since: $since, labels: $labels}) {
       nodes {
@@ -250,18 +252,29 @@ def watch_entries(cfg):
                    entry.get('exclude_labels') or ())
 
 
-def find_candidates(token, cfg, seen):
+def find_candidates(token, cfg, seen, languages=(), skipped_repos=None):
     now = datetime.now(timezone.utc)
     found = []
+    if skipped_repos is None:
+        skipped_repos = set()
     for full, labels, days, exclude_labels in watch_entries(cfg):
+        if full in skipped_repos:
+            continue
         since = (now - timedelta(days=days)).isoformat()
         owner, name = full.split('/')
         try:
-            issues = graphql(token, QUERY, {'owner': owner, 'name': name, 'since': since, 'labels': labels})
+            data = graphql(token, QUERY, {'owner': owner, 'name': name, 'since': since, 'labels': labels})
         except Exception as e:  # one bad repo should not stop the run
             print(f'warning: {full}: {e}', file=sys.stderr)
             continue
-        for issue in issues['repository']['issues']['nodes']:
+        repo = data['repository']
+        if languages:
+            language = (repo.get('primaryLanguage') or {}).get('name')
+            if not language or language.casefold() not in languages:
+                print(f'  skip {full} ({language or "no primary language"})', file=sys.stderr)
+                skipped_repos.add(full)
+                continue
+        for issue in repo['issues']['nodes']:
             # filterBy.since matches updates too; keep only recently created issues.
             if issue['createdAt'] < since or issue['url'] in seen:
                 continue
@@ -280,12 +293,13 @@ def find_candidates(token, cfg, seen):
     return found
 
 
-def find_across_watchlists(token, cfgs, seen):
+def find_across_watchlists(token, cfgs, seen, languages=()):
     """Search each watchlist with its own settings; an issue on two lists is listed once."""
     seen = set(seen)
     found = []
+    skipped_repos = set()  # the same language filter applies to every list
     for cfg in cfgs:
-        candidates = find_candidates(token, cfg, seen)
+        candidates = find_candidates(token, cfg, seen, languages, skipped_repos)
         seen.update(c['url'] for c in candidates)
         found += candidates
     return found
@@ -413,12 +427,14 @@ def main():
     if args.notify and not repo:
         sys.exit('GITHUB_REPOSITORY is not set')
     cfgs = resolve_watchlists(os.environ.get('WATCHLIST') or 'watchlist.json')
+    languages = {name.strip().casefold() for name in os.environ.get('LANGUAGES', '').split(',')
+                 if name.strip()}
 
     # Remember a little longer than the longest lookback, so nothing is reported twice.
     days = max(d for cfg in cfgs for _, _, d, _ in watch_entries(cfg)) + 2
     seen, still_open = past_reports(token, repo, days) if repo else (set(), [])
 
-    candidates = find_across_watchlists(token, cfgs, seen)
+    candidates = find_across_watchlists(token, cfgs, seen, languages)
     for c in candidates:
         print(f"{c['repo']}#{c['number']}  {c['createdAt'][:10]}  {c['title']}\n    {c['url']}")
     write_step_summary(candidates)
