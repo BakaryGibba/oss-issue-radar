@@ -191,7 +191,7 @@ Thank you to everyone whose work is part of the radar:
 - [@IrisBud](https://github.com/IrisBud): the missing lists in the suggestion form ([#138](https://github.com/BakaryGibba/oss-issue-radar/pull/138))
 - [@ReeceHarding](https://github.com/ReeceHarding): following several watchlists in one run ([#140](https://github.com/BakaryGibba/oss-issue-radar/pull/140))
 - [@ironutility1996-stack](https://github.com/ironutility1996-stack): catching reporters who already have a patch ([#145](https://github.com/BakaryGibba/oss-issue-radar/pull/145))
-- [@Djekia](https://github.com/Djekia): results on the Actions run page ([#146](https://github.com/BakaryGibba/oss-issue-radar/pull/146))
+- [@Djekia](https://github.com/Djekia): results on the Actions run page, and the watchlist checker ([#146](https://github.com/BakaryGibba/oss-issue-radar/pull/146), [#164](https://github.com/BakaryGibba/oss-issue-radar/pull/164))
 - [@4onv](https://github.com/4onv): filtering projects by language ([#161](https://github.com/BakaryGibba/oss-issue-radar/pull/161))
 
 ## License
