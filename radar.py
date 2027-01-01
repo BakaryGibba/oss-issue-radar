@@ -25,6 +25,7 @@ Environment:
                        when a report opens (only with --notify)
 """
 import argparse
+import difflib
 import json
 import os
 import re
@@ -205,6 +206,136 @@ def rest(token, method, path, body=None):
                  'Content-Type': 'application/json'})
     with open_with_retry(req) as resp:
         return json.load(resp)
+
+
+CHECK_QUERY = """
+query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    nameWithOwner
+    isArchived
+    hasIssuesEnabled
+    labels(first: 100, after: $after) {
+      nodes { name }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}
+"""
+
+WATCHLISTS_DIR = HERE / 'watchlists'
+
+
+def check_graphql(token, query, variables):
+    """Like graphql(), but returns the payload as-is so NOT_FOUND can be reported."""
+    req = urllib.request.Request(
+        API, data=json.dumps({'query': query, 'variables': variables}).encode(),
+        headers={'Authorization': f'bearer {token}', 'Content-Type': 'application/json'})
+    with open_with_retry(req) as resp:
+        return json.load(resp)
+
+
+def fetch_repo(token, full):
+    """Return (repository, label names) for a watchlist project, or None if it is missing."""
+    owner, name = full.split('/')
+    after = None
+    labels = []
+    while True:
+        payload = check_graphql(token, CHECK_QUERY, {'owner': owner, 'name': name, 'after': after})
+        repo = (payload.get('data') or {}).get('repository')
+        errors = payload.get('errors') or []
+        if repo is None:
+            if errors and not all(e.get('type') == 'NOT_FOUND' for e in errors):
+                raise RuntimeError(errors)
+            return None
+        block = repo.get('labels') or {}
+        labels.extend(node['name'] for node in (block.get('nodes') or []) if node and node.get('name'))
+        page = block.get('pageInfo') or {}
+        if not page.get('hasNextPage') or not page.get('endCursor'):
+            break
+        after = page['endCursor']
+    return repo, labels
+
+
+def check_watchlist(token, cfg, cache=None):
+    """Check one watchlist against GitHub; return (problems, suggestions, project count)."""
+    cache = {} if cache is None else cache
+    problems = []
+    suggestions = []
+    count = 0
+    for full, labels, _, _ in watch_entries(cfg):
+        count += 1
+        if full not in cache:
+            cache[full] = fetch_repo(token, full)
+        state = cache[full]
+        if state is None:
+            problems.append(f'{full}: repository not found (renamed, deleted, or private)')
+            continue
+        repo, repo_labels = state
+        actual = repo.get('nameWithOwner') or full
+        if actual.casefold() != full.casefold():
+            problems.append(f'{full}: moved to {actual}')
+        if repo.get('isArchived'):
+            problems.append(f'{full}: archived')
+        if repo.get('hasIssuesEnabled') is False:
+            problems.append(f'{full}: GitHub Issues are turned off')
+        if not labels:
+            continue
+        exact = {label.casefold(): label for label in repo_labels}
+        for label in labels:
+            found = exact.get(label.casefold())
+            if found is None:
+                guess = difflib.get_close_matches(label.casefold(), list(exact), n=1, cutoff=0.7)
+                hint = f' (did you mean "{exact[guess[0]]}"?)' if guess else ''
+                problems.append(f'{full}: missing label "{label}"{hint}')
+            elif found != label:
+                suggestions.append(f'{full}: label "{label}" is spelled "{found}" in the project')
+    return problems, suggestions, count
+
+
+def resolve_check_paths(values):
+    """Return the watchlist files named by --check, or every file in watchlists/."""
+    if not values:
+        return sorted(WATCHLISTS_DIR.glob('*.json'))
+    paths = []
+    for value in values:
+        for candidate in (Path(value), HERE / value, WATCHLISTS_DIR / f'{value}.json'):
+            if candidate.is_file():
+                paths.append(candidate)
+                break
+        else:
+            starters = ', '.join(sorted(p.stem for p in WATCHLISTS_DIR.glob('*.json')))
+            sys.exit(f'Watchlist "{value}" not found. Use a JSON file or one of: {starters}')
+    return paths
+
+
+def check_watchlists(token, paths):
+    """Run check_watchlist over files; return (report rows, total project count)."""
+    cache = {}
+    report = []
+    total = 0
+    for path in paths:
+        cfg = json.loads(path.read_text(encoding='utf-8'))
+        try:
+            label = path.resolve().relative_to(HERE.resolve()).as_posix()
+        except ValueError:
+            label = str(path)
+        problems, suggestions, count = check_watchlist(token, cfg, cache)
+        total += count
+        report.append((label, problems, suggestions))
+    return report, total
+
+
+def print_check_report(report, total):
+    """Print check results and return how many problems were found."""
+    problems = 0
+    for label, items, suggestions in report:
+        for item in items:
+            problems += 1
+            print(f'{label}: {item}')
+        for suggestion in suggestions:
+            print(f'{label}: {suggestion}')
+    print(f'Checked {total} project(s) in {len(report)} watchlist file(s): {problems} problem(s).')
+    return problems
 
 
 def skip_reason(issue, cfg, exclude_labels=()):
@@ -418,11 +549,17 @@ def resolve_watchlists(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--notify', action='store_true', help='open a GitHub issue with the results')
+    parser.add_argument('--check', nargs='*', metavar='WATCHLIST', help='check watchlist projects and labels on GitHub (default: every file in watchlists/)')
     args = parser.parse_args()
 
     token = os.environ.get('GITHUB_TOKEN')
     if not token:
         sys.exit('GITHUB_TOKEN is not set')
+    if args.check is not None:
+        report, total = check_watchlists(token, resolve_check_paths(args.check))
+        if print_check_report(report, total):
+            sys.exit(1)
+        return
     repo = os.environ.get('GITHUB_REPOSITORY')
     if args.notify and not repo:
         sys.exit('GITHUB_REPOSITORY is not set')
