@@ -92,7 +92,7 @@ This example follows Python and Go projects across two watchlists.
           languages: python, go
 ```
 
-The filter uses each project's primary language on GitHub. A Python project can still have an issue about C++ code. With a filter, the radar logs each skipped project, including projects with no primary language. Leave `languages` empty to include all projects.
+The filter uses each project's primary language on GitHub. A Python project can still have an issue about C++ code. With a filter, the radar logs each skipped project, including projects with no primary language. Leave `languages` empty to include all projects. GitHub labels some Python projects, such as SHAP and Flax, as Jupyter Notebook; use `languages: python, jupyter notebook` to keep them.
 
 ## Why the Claim and Rules columns matter
 
@@ -181,6 +181,7 @@ Thank you to everyone whose work is part of the radar:
 - [@ReeceHarding](https://github.com/ReeceHarding): following several watchlists in one run ([#140](https://github.com/BakaryGibba/oss-issue-radar/pull/140))
 - [@ironutility1996-stack](https://github.com/ironutility1996-stack): catching reporters who already have a patch ([#145](https://github.com/BakaryGibba/oss-issue-radar/pull/145))
 - [@Djekia](https://github.com/Djekia): results on the Actions run page ([#146](https://github.com/BakaryGibba/oss-issue-radar/pull/146))
+- [@4onv](https://github.com/4onv): filtering projects by language ([#161](https://github.com/BakaryGibba/oss-issue-radar/pull/161))
 
 ## License
 
