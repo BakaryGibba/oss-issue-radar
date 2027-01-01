@@ -150,6 +150,17 @@ GITHUB_TOKEN=$(gh auth token) WATCHLIST=ml-ai,cloud-native LANGUAGES=python,go p
 
 The radar uses only the Python standard library.
 
+## Check a watchlist
+
+`--check` goes through the projects and labels in a watchlist and reports the entries that no longer work:
+
+```bash
+GITHUB_TOKEN=$(gh auth token) python radar.py --check                     # every file in watchlists/
+GITHUB_TOKEN=$(gh auth token) python radar.py --check watchlists/web.json # one file (or a starter name)
+```
+
+It reports projects that are missing, moved, archived or have GitHub Issues turned off, and labels the project doesn't have (labels are compared without regard to case, and a close match suggests the project's exact spelling). The exit code is 1 when it finds a problem, so it can run in CI.
+
 ## Contributions found with it
 
 - [MONAI #9278](https://github.com/Project-MONAI/MONAI/pull/9278): spatial and channel squeeze-and-excitation layers, and a fix for the QuickNAT network (merged)
