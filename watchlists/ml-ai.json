@@ -125,7 +125,7 @@
       ]
     },
     {
-      "repo": "microsoft/LightGBM",
+      "repo": "lightgbm-org/LightGBM",
       "labels": [
         "good first issue",
         "help wanted"
@@ -139,7 +139,7 @@
       ]
     },
     "shap/shap",
-    "pytorch/captum",
+    "meta-pytorch/captum",
     "TransformerLensOrg/TransformerLens",
     {
       "repo": "mlflow/mlflow",
