@@ -32,13 +32,6 @@
       ]
     },
     {
-      "repo": "encode/httpx",
-      "labels": [
-        "good first issue",
-        "help wanted"
-      ]
-    },
-    {
       "repo": "sqlalchemy/sqlalchemy",
       "labels": [
         "easy",

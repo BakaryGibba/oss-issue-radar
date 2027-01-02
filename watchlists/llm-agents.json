@@ -70,13 +70,6 @@
       ]
     },
     {
-      "repo": "microsoft/autogen",
-      "labels": [
-        "good first issue",
-        "help wanted"
-      ]
-    },
-    {
       "repo": "crewAIInc/crewAI",
       "labels": [
         "good first issue",
@@ -98,7 +91,7 @@
       ]
     },
     {
-      "repo": "pytorch/torchtune",
+      "repo": "meta-pytorch/torchtune",
       "labels": [
         "good first issue",
         "community help wanted"
@@ -106,7 +99,7 @@
     },
     "deepspeedai/DeepSpeed",
     {
-      "repo": "NVIDIA/NeMo",
+      "repo": "NVIDIA-NeMo/Speech",
       "labels": [
         "good first issue",
         "help wanted"

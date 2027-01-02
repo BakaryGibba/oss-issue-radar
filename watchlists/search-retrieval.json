@@ -12,7 +12,7 @@
   ],
   "repos": [
     "facebookresearch/faiss",
-    "UKPLab/sentence-transformers",
+    "huggingface/sentence-transformers",
     {
       "repo": "embeddings-benchmark/mteb",
       "labels": [
